@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PriceWise | Smart Price Comparison</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="{{ url_for('home') }}"><span class="brand-icon">↗</span> PriceWise</a>
+  <nav><a href="#products">Explore</a><a href="#how">How it works</a><a href="{{ url_for('assistant') }}">AI Assistant</a></nav>
+  <a class="outline-btn" href="{{ url_for('home') }}">♡ Wishlist ({{ wishlist|length }})</a>
+</header>
+<main>
+<section class="hero">
+  <div>
+    <p class="eyebrow">SMART SHOPPING STARTS HERE</p>
+    <h1>Compare prices.<br><span>Shop smarter.</span></h1>
+    <p class="hero-sub">Find the best listed price for products you love, across multiple stores.</p>
+    <form class="searchbar" method="get" action="{{ url_for('home') }}">
+      <span>⌕</span><input name="q" value="{{ query }}" type="search" placeholder="Search phones, laptops, headphones...">
+      <button>Search</button>
+    </form>
+    <div class="trust-row"><span>✓ Easy comparison</span><span>✓ Smart filters</span><span>✓ Better decisions</span></div>
+  </div>
+  <div class="hero-art"><div class="floating-tag tag-one">↓ Best listed price</div><div class="phone-card"><div class="phone-screen">PW</div><div class="phone-label">Your next great deal</div></div><div class="floating-tag tag-two">₹ Save smarter</div></div>
+</section>
+<section class="stats"><div><strong>One search</strong><span>Multiple stores</span></div><div><strong>Smart filters</strong><span>Find your budget</span></div><div><strong>Price insights</strong><span>Choose confidently</span></div></section>
+<section class="catalog" id="products">
+  <div class="section-heading"><div><p class="eyebrow">DISCOVER YOUR NEXT BUY</p><h2>Explore products</h2></div><span class="sample-label">DEMO CATALOGUE</span></div>
+  <div class="catalog-layout">
+    <aside class="filters">
+      <div class="filter-title"><h3>Filters</h3><a href="{{ url_for('home') }}">Clear all</a></div>
+      <form method="get" action="{{ url_for('home') }}">
+        <label>Search product</label><input name="q" value="{{ query }}" placeholder="Product name">
+        <label>Category</label><select name="category"><option>All</option>{% for c in categories %}<option value="{{ c }}" {% if category == c %}selected{% endif %}>{{ c }}</option>{% endfor %}</select>
+        <label>Minimum price (₹)</label><input type="number" min="0" name="min_price" value="{{ min_price }}" placeholder="0">
+        <label>Maximum price (₹)</label><input type="number" min="0" name="max_price" value="{{ max_price }}" placeholder="100000">
+        <label>Store</label><select name="store"><option>All</option>{% for s in stores %}<option value="{{ s }}" {% if store == s %}selected{% endif %}>{{ s }}</option>{% endfor %}</select>
+        <label>Sort by</label><select name="sort"><option value="recommended" {% if sort == 'recommended' %}selected{% endif %}>Recommended</option><option value="low" {% if sort == 'low' %}selected{% endif %}>Price: Low to high</option><option value="high" {% if sort == 'high' %}selected{% endif %}>Price: High to low</option><option value="name" {% if sort == 'name' %}selected{% endif %}>Name: A to Z</option></select>
+        <button class="apply-btn">Apply filters</button>
+      </form>
+      <p class="filter-note">Sample prices are for demonstration. Connect authorised data sources for live prices.</p>
+    </aside>
+    <div class="results">
+      <div class="results-top"><span>Showing {{ total }} product(s)</span><span>LOWEST SELLER PRICE SHOWN</span></div>
+      {% if products %}
+      <div class="product-grid">
+        {% for p in products %}
+        <article class="product-card">
+          <div class="product-visual"><small>{{ p.category }}</small><span class="product-emoji">{{ p.emoji }}</span></div>
+          <div class="product-info"><h3>{{ p.name }}</h3><p>{{ p.description }}</p>
+            <div class="price-row"><div><div class="price">{{ (p.stores.values()|list|min)|inr }}</div><div class="seller-count">Lowest listed price</div></div><span class="seller-count">{{ p.stores|length }} stores</span></div>
+            <details class="compare"><summary>Compare prices ↓</summary>
+              {% for seller, price in p.stores.items()|sort(attribute='1') %}
+              <div class="store-row"><span>{{ seller }}</span><strong>{{ price|inr }}</strong></div>
+              {% endfor %}
+            </details>
+            <form method="post" action="{{ url_for('toggle_wishlist', product_id=p.id) }}"><button class="wish-btn">{{ '♥ Saved' if p.id in wishlist else '♡ Add to wishlist' }}</button></form>
+          </div>
+        </article>
+        {% endfor %}
+      </div>
+      {% else %}<p class="empty">No products match these filters. Try changing your search.</p>{% endif %}
+    </div>
+  </div>
+</section>
+<section class="how" id="how"><p class="eyebrow">SIMPLE BY DESIGN</p><h2>How PriceWise works</h2><div class="steps"><article><b>01</b><h3>Search</h3><p>Enter the product you want to buy.</p></article><article><b>02</b><h3>Compare</h3><p>See seller prices together in one place.</p></article><article><b>03</b><h3>Choose</h3><p>Use filters and choose the deal that suits you.</p></article></div></section>
+</main>
+<footer><a class="brand" href="{{ url_for('home') }}">↗ PriceWise</a><span>Academic project prototype · Prices are illustrative</span></footer>
+<a class="chat-launcher" href="{{ url_for('assistant') }}" aria-label="Open shopping assistant">✦</a>
+</body></html>

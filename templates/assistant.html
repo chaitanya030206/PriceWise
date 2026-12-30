@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PriceWise Assistant</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="{{ url_for('home') }}">↗ PriceWise</a>
+  <nav><a href="{{ url_for('home') }}">Home / Products</a></nav>
+</header>
+<main class="assistant-page">
+  <section class="assistant-card">
+    <p class="eyebrow">PRICEWISE SHOPPING ASSISTANT</p>
+    <h1>How can I help?</h1>
+    <p>Ask about the demo catalogue, product categories or your budget.</p>
+    <form method="post" action="{{ url_for('assistant') }}" class="assistant-form">
+      <label for="question">Your question</label>
+      <input id="question" name="question" value="{{ question }}" placeholder="e.g. Suggest a laptop under 70000" required>
+      <button type="submit">Ask</button>
+    </form>
+    {% if answer %}<div class="answer"><strong>PriceWise:</strong><p>{{ answer }}</p></div>{% endif %}
+    <p><a href="{{ url_for('home') }}">← Back to products</a></p>
+  </section>
+</main>
+</body>
+</html>
